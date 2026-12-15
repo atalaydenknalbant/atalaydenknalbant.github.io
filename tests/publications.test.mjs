@@ -234,7 +234,7 @@ test('current catalog reproduces the CV with working navigation and no projects 
   assert.equal(doc('.orbit-label').length, 3);
   assert.equal(doc('#work, #all-projects, .project-card, .filter-bar').length, 0);
   const targets = doc('nav a').toArray().map(link => doc(link).attr('href'));
-  assert.deepEqual(targets, ['#top', '#publications', '#education', '#experience', '#contact']);
+  assert.deepEqual(targets, ['#top', '#publications', '#education', '#experience']);
   for (const target of targets) assert.equal(doc(target).length, 1);
 });
 
