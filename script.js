@@ -44,10 +44,12 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && navLinks.classList.contains("open"))
     setMenu(false, true);
 });
-document.addEventListener("click", (event) => {
+function closeMenuOutsideHeader(event) {
   if (!header.contains(event.target) && navLinks.classList.contains("open"))
     setMenu(false);
-});
+}
+document.addEventListener("click", closeMenuOutsideHeader);
+document.addEventListener("focusin", closeMenuOutsideHeader);
 matchMedia("(min-width: 761px)").addEventListener("change", (event) => {
   if (event.matches) setMenu(false);
 });
