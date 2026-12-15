@@ -161,7 +161,7 @@ const createOcrField = () => {
   // Keep revealed terms in open space rather than beneath cards or reading text.
   const contentBoxes = [
     ...document.querySelectorAll(
-      "main h1, main h2, main h3, main p, main a, main button, .hero-copy, .identity-orbit, .timeline article, .featured-media, .publication-media, .site-footer",
+      ".cv-content, .hero-identity, .site-footer",
     ),
   ]
     .map((element) => element.getBoundingClientRect())
@@ -302,7 +302,7 @@ window.addEventListener(
   { passive: true },
 );
 
-// Rebuild positions after filtering or expanding the project catalog.
+// Keep background terms clear of expanded publication figures.
 new ResizeObserver(() => {
   clearTimeout(ocrResizeTimer);
   ocrResizeTimer = setTimeout(createOcrField, 160);

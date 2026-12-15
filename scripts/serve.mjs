@@ -19,6 +19,7 @@ const types = {
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
+  ".pdf": "application/pdf",
 };
 const server = createServer(async (request, response) => {
   try {

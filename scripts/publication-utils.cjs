@@ -6,12 +6,34 @@ const { load } = require('cheerio');
 const FIVE_DAYS = 5 * 24 * 60 * 60 * 1000;
 const text = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 const titleKey = (value) => text(value).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-const isPublishedPaper = (paper) => {
-  const venue = text(paper.publication || paper.journal || paper.conference);
-  return Boolean(text(paper.title) && venue) &&
-    !/arxiv|biorxiv|medrxiv|preprint|working paper|thesis|dissertation/i.test(
-      [venue, paper.link, paper.publisher].filter(Boolean).join(' '));
-};
+const doiKey = value => text(value).replace(/^https?:\/\/(dx\.)?doi.org\//i, '').toLowerCase();
+const samePaper = (a, b) => Boolean(a.citationId && a.citationId === b.citationId) ||
+  Boolean(titleKey(a.title) && titleKey(a.title) === titleKey(b.title)) ||
+  Boolean(doiKey(a.doi) && doiKey(a.doi) === doiKey(b.doi));
+
+function paperType(paper) {
+  if (!text(paper?.title) || paper.status === 'excluded') return 'excluded';
+  const venue = text(paper.publication || paper.journal || paper.conference || paper.book);
+  const metadata = [paper.title, venue, paper.publisher, paper.link, paper.publisherUrl,
+    paper.doi, paper.journal, paper.conference, paper.book].filter(Boolean).join(' ');
+  if (/arxiv|biorxiv|medrxiv|preprint|working paper/i.test(metadata)) return 'preprint';
+  if (/thesis|dissertation/i.test(venue)) return 'excluded';
+  if (venue || paper.curated) return 'published';
+  return paper.citationId ? 'pending' : 'excluded';
+}
+const isPublishedPaper = paper => paperType(paper) === 'published';
+
+function uniquePapers(papers) {
+  const result = [];
+  for (const paper of papers) {
+    if (paperType(paper) === 'excluded') continue;
+    const index = result.findIndex(other => samePaper(paper, other));
+    if (index < 0) result.push(paper);
+    else if (paperType(result[index]) === 'pending' ||
+        (!isPublishedPaper(result[index]) && isPublishedPaper(paper))) result[index] = paper;
+  }
+  return result;
+}
 const fresh = (date, now = Date.now()) => {
   const age = now - Date.parse(date);
   return age >= 0 && age < FIVE_DAYS;
@@ -93,4 +115,4 @@ function publisherMetadata(html, url) {
   };
 }
 
-module.exports = { FIVE_DAYS, text, titleKey, isPublishedPaper, fresh, publicUrl, download, serpRequest, publisherMetadata };
+module.exports = { FIVE_DAYS, text, titleKey, isPublishedPaper, samePaper, paperType, uniquePapers, fresh, publicUrl, download, serpRequest, publisherMetadata };

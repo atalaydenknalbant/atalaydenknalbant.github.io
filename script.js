@@ -7,6 +7,14 @@ let elapsed = 0;
 let scrollFrame = null;
 
 document.querySelector("#year").textContent = new Date().getFullYear();
+const cvLink = document.querySelector("#cv-link");
+if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+  fetch(cvLink.href, { method: "HEAD" })
+    .then((response) => {
+      cvLink.hidden = !response.ok || !response.headers.get("content-type")?.startsWith("application/pdf");
+    })
+    .catch(() => { /* The private CV is optional outside the local preview. */ });
+}
 const updateHeader = () => {
   header.dataset.elevated = String(scrollY > 18);
 };
@@ -25,6 +33,7 @@ function subscribe(draw) {
 requestAnimationFrame(animate);
 
 function setMenu(open, restoreFocus = false) {
+  navLinks.querySelector(".nav-wave")?.classList.remove("nav-wave");
   navToggle.setAttribute("aria-expanded", String(open));
   navToggle.setAttribute(
     "aria-label",
@@ -54,27 +63,42 @@ matchMedia("(min-width: 761px)").addEventListener("change", (event) => {
   if (event.matches) setMenu(false);
 });
 
-const filterButtons = [...document.querySelectorAll(".filter-button")];
-const projectCards = [...document.querySelectorAll(".project-card")];
-function applyFilter(filter) {
-  filterButtons.forEach((button) => {
-    const active = button.dataset.filter === filter;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
+const citation = document.querySelector("#citation");
+const reference = document.querySelector("#reference");
+const copyStatus = document.querySelector("#copy-status");
+
+document.querySelectorAll("[data-cite]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const paper = document.getElementById(button.dataset.cite);
+    const title = paper.querySelector("h3 a");
+    const authors = paper.querySelector(".authors").textContent;
+    const venue = paper.querySelector(".venue").textContent;
+    const year = paper.querySelector("time")?.dateTime;
+    const authorYear = [authors, year && `(${year})`].filter(Boolean).join(" ");
+    reference.textContent = [authorYear, title.textContent, venue, title.href]
+      .filter(Boolean).join(". ");
+    copyStatus.textContent = "";
+    citation.showModal();
   });
-  let count = 0;
-  projectCards.forEach((card) => {
-    card.hidden =
-      filter !== "all" && !card.dataset.category.split(" ").includes(filter);
-    if (!card.hidden) count++;
+});
+
+document.querySelector("#copy-reference").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(reference.textContent);
+    copyStatus.textContent = "Copied";
+  } catch {
+    window.getSelection().selectAllChildren(reference);
+    copyStatus.textContent = "Selected for manual copying";
+  }
+});
+
+document.querySelectorAll(".paper-links [aria-controls]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const figure = document.getElementById(button.getAttribute("aria-controls"));
+    figure.hidden = !figure.hidden;
+    button.setAttribute("aria-expanded", String(!figure.hidden));
   });
-  document.querySelector("#filter-status").textContent =
-    count + " projects shown";
-}
-filterButtons.forEach((button) =>
-  button.addEventListener("click", () => applyFilter(button.dataset.filter)),
-);
-applyFilter("all");
+});
 
 const stopScroll = () => {
   cancelAnimationFrame(scrollFrame);
@@ -90,20 +114,15 @@ addEventListener("keydown", (event) => {
   )
     stopScroll();
 });
-function revealTarget(target) {
-  const details = target.closest("details");
-  if (details) details.open = true;
-  if (target.closest(".project-card")) applyFilter("all");
-}
 function scrollToTarget(target, instant = false) {
   stopScroll();
-  revealTarget(target);
+  const destinationTarget = target.id === "contact" ? document.getElementById("top") : target;
   const start = scrollY;
   const destination = () =>
     Math.max(
       0,
       Math.min(
-        target.getBoundingClientRect().top + scrollY - header.offsetHeight - 20,
+        destinationTarget.getBoundingClientRect().top + scrollY - header.offsetHeight - 20,
         document.documentElement.scrollHeight - innerHeight,
       ),
     );
@@ -131,6 +150,13 @@ function scrollToTarget(target, instant = false) {
   };
   scrollFrame = requestAnimationFrame(step);
 }
+header.addEventListener("animationend", (event) => {
+  const link = event.target.closest("a.nav-wave");
+  if (!link || event.animationName !== "text-wave") return;
+  link.classList.remove("nav-wave");
+  if (navLinks.contains(link) && navLinks.classList.contains("open")) setMenu(false);
+});
+
 document.addEventListener("click", (event) => {
   const anchor = event.target.closest("a[href^='#']");
   if (
@@ -146,12 +172,14 @@ document.addEventListener("click", (event) => {
   const target = document.getElementById(hash.slice(1));
   if (!target) return;
   event.preventDefault();
-  setMenu(false);
-  anchor.classList.remove("nav-wave");
-  void anchor.offsetWidth;
-  anchor.classList.add("nav-wave");
-  setTimeout(() => anchor.classList.remove("nav-wave"), 740);
-  history.pushState(null, "", hash);
+  if (!navLinks.contains(anchor)) setMenu(false);
+  if (header.contains(anchor)) {
+    // Restart the wave even if the same link is pressed mid animation.
+    header.querySelector(".nav-wave")?.classList.remove("nav-wave");
+    void anchor.offsetWidth;
+    anchor.classList.add("nav-wave");
+  }
+  if (location.hash !== hash) history.pushState(null, "", hash);
   scrollToTarget(target);
 });
 function restoreHash() {
@@ -160,30 +188,6 @@ function restoreHash() {
 }
 addEventListener("hashchange", restoreHash);
 if (location.hash) addEventListener("load", restoreHash, { once: true });
-
-async function loadMetrics(url, fields) {
-  try {
-    const response = await fetch(url, {
-      cache: "no-cache",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return;
-    const data = await response.json();
-    fields.forEach(([property, id]) => {
-      if (Number.isInteger(data[property]) && data[property] >= 0)
-        document.getElementById(id).textContent = data[property];
-    });
-  } catch {
-    /* Keep the last published counts if the cache is unavailable. */
-  }
-}
-loadMetrics("assets/profile-stats.json", [
-  ["githubRepoCount", "githubRepoCount"],
-  ["hfSpaceCount", "hfSpaceCount"],
-]);
-loadMetrics("assets/scholar-stats.json", [
-  ["paperCount", "publishedPaperCount"],
-]);
 
 import("./scripts/experience-math.mjs")
   .then(({ completedExperienceMonths }) => {

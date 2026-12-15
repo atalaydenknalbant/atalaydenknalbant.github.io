@@ -4,12 +4,27 @@
       "citationId": "Mkpm2noAAAAJ:qjMakFHDy7sC",
       "title": "Reinforcement Learning Approach to Instance Segmentation Using Double DQN",
       "doi": "10.1109/ASYU67174.2025.11208352",
+      "anchor": "ddqn",
+      "year": "2025",
+      "authors": "Atalay Denknalbant, Majid Ahangari, Baris Kaya, Abdussamat Saidburkhan, Erkut Arıcan",
+      "publication": "Innovations in Intelligent Systems and Applications Conference (ASYU), Bursa, Türkiye, pp. 1–6",
+      "image": "assets/publication-ddqn.png",
+      "figureAlt": "Pairs of baseline and Double DQN segmentation masks",
+      "caption": "Baseline and refined masks on COCO 2017.",
       "curated": true
     },
     {
       "citationId": "Mkpm2noAAAAJ:u5HHmVD_uO8C",
       "title": "Advanced Computer Vision Techniques for Reliable Gender Determination in Budgerigars (Melopsittacus Undulatus)",
       "doi": "10.1109/UBMK63289.2024.10773570",
+      "anchor": "ubmk",
+      "year": "2024",
+      "authors": "Atalay Denknalbant, Efe Ilhan Cemalcılar, Majid Ahangari, Abdussamat Saidburkhan, Alireza Zirak Ghazani, Erkut Arıcan",
+      "publication": "9th International Conference on Computer Science and Engineering (UBMK), Antalya, Turkey, pp. 863–868",
+      "image": "assets/publication-budgerigar.png",
+      "figureAlt": "A model prediction from the cere detection study",
+      "caption": "Example detection from the 2024 study.",
+      "studyUrl": "https://research.bau.edu.tr/en/publications/advanced-computer-vision-techniques-for-reliable-gender-determina/",
       "curated": true
     }
   ]

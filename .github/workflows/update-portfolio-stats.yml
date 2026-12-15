@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      refresh_scholar:
+        description: "Fetch fresh Scholar results, bypassing the 5 day cache (uses SerpApi credits)"
+        type: boolean
+        default: false
   schedule:
     - cron: "18 5 * * *"
 
@@ -35,22 +40,21 @@ jobs:
         run: npm test
 
       - name: Refresh Scholar cache
-        id: scholar
         if: github.event_name != 'push'
         run: node scripts/update-scholar-cache.js
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SCHOLAR_REFRESH_FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh_scholar }}
 
       - name: Refresh public profile cache
         if: github.event_name != 'push'
         run: node scripts/update-profile-cache.js
 
-      - name: Add new publication cards and images
+      - name: Sync publications, preprints, and figures
         if: github.event_name != 'push'
         run: node scripts/update-publications.js
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
-          PUBLICATIONS_INCREASED: ${{ steps.scholar.outputs.increased || 'false' }}
 
       - name: Commit publication and cache updates
         if: github.event_name != 'push'
