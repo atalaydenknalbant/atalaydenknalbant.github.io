@@ -26,6 +26,28 @@
       "caption": "Example detection from the 2024 study.",
       "studyUrl": "https://research.bau.edu.tr/en/publications/advanced-computer-vision-techniques-for-reliable-gender-determina/",
       "curated": true
+    },
+    {
+      "title": "Credit Risk Estimation with Non-Financial Features: Evidence from a Synthetic Istanbul Dataset",
+      "year": "2025",
+      "publication": "arXiv preprint arXiv:2512.12783, 2025",
+      "publisher": "",
+      "doi": "",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Mkpm2noAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Mkpm2noAAAAJ:9yKSN-GCB0IC",
+      "citationId": "Mkpm2noAAAAJ:9yKSN-GCB0IC",
+      "authors": "Atalay Denknalbant, Emre Sezdi, Zeki Furkan Kutlu",
+      "lastAttemptAt": "2026-12-15T17:02:15.765Z",
+      "publisherUrl": "https://arxiv.org/abs/2512.12783",
+      "description": "Financial exclusion constrains entrepreneurship, increases income volatility, and widens wealth gaps. Underbanked consumers in Istanbul often have no bureau file because their earnings and payments flow through informal channels. To study how such borrowers can be evaluated we create a synthetic dataset of one hundred thousand Istanbul residents that reproduces first quarter 2025 T\\\"U\\.IK (TURKSTAT) census marginals and telecom usage patterns. Retrieval augmented generation feeds these public statistics into the OpenAI o3 model, which synthesises realistic yet private records. Each profile con",
+      "detailsFetchedAt": "2026-12-15T17:02:15.765Z",
+      "status": "preprint",
+      "source": {
+        "id": "Mkpm2noAAAAJ:9yKSN-GCB0IC",
+        "venue": "arXiv preprint arXiv:2512.12783, 2025",
+        "type": "preprint",
+        "doi": "",
+        "year": "2025"
+      }
     }
   ]
 }
