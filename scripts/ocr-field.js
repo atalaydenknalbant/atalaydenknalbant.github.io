@@ -1,3 +1,5 @@
+import { placeTerms, termCount } from "./ocr-layout.mjs";
+
 const ocrField = document.querySelector("#ocr-field");
 
 const technicalTerms = [
@@ -101,19 +103,8 @@ let ocrPointerFrame = null;
 let latestPointer = null;
 const supportsOcrHover = window.matchMedia("(hover: hover)");
 
-const getPageHeight = () =>
-  Math.max(
-    window.innerHeight * 2,
-    document.querySelector("main").getBoundingClientRect().bottom +
-      window.scrollY,
-    document.querySelector(".site-footer").getBoundingClientRect().bottom +
-      window.scrollY,
-  );
-
-const getPageWidth = () =>
-  document.documentElement.clientWidth || window.innerWidth || 1200;
-
-const estimateTextWidth = (text, fontSize) => text.length * fontSize * 0.57;
+const identity = document.querySelector(".hero-identity");
+const footer = document.querySelector(".site-footer");
 
 const shuffleTerms = (terms) => {
   const shuffled = Array.from(new Set(terms));
@@ -129,96 +120,105 @@ const shuffleTerms = (terms) => {
   return shuffled;
 };
 
-const hasBoxCollision = (candidate, boxes) =>
-  boxes.some(
-    (box) =>
-      candidate.left < box.right &&
-      candidate.right > box.left &&
-      candidate.top < box.bottom &&
-      candidate.bottom > box.top,
+// Measure the printed lines, not the column or the empty space after each line.
+const getContentBoxes = () => {
+  const boxes = [];
+  const add = (rect) => {
+    if (!rect.width || !rect.height) return;
+    boxes.push({
+      left: rect.left - 12,
+      right: rect.right + 12,
+      top: rect.top + scrollY - 8,
+      bottom: rect.bottom + scrollY + 8,
+    });
+  };
+  const range = document.createRange();
+  const content = document.querySelector(".cv-content");
+  const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.textContent.trim() || node.parentElement.closest("a, button, figure"))
+      continue;
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) add(rect);
+  }
+  for (const el of content.querySelectorAll("a, button, figure")) {
+    for (const rect of el.getClientRects()) add(rect);
+  }
+  const dividers = content.querySelectorAll(
+    ".section-heading, .paper + .paper, .timeline article",
   );
+  for (const el of dividers) {
+    const rect = el.getBoundingClientRect();
+    if (!rect.height) continue;
+    const y = (el.classList.contains("paper") ? rect.top : rect.bottom) + scrollY;
+    boxes.push({ left: rect.left, right: rect.right, top: y - 5, bottom: y + 5 });
+  }
+
+  // Reserve the portrait's whole travel path, even after a resize mid scroll.
+  const style = getComputedStyle(identity);
+  if (style.position === "sticky") {
+    const profile = identity.getBoundingClientRect();
+    const layout = identity.parentElement;
+    const bounds = layout.getBoundingClientRect();
+    const limit = bounds.bottom - parseFloat(getComputedStyle(layout).paddingBottom);
+    const lastBottom = footer.getBoundingClientRect().bottom - innerHeight +
+      parseFloat(style.top) + profile.height;
+    boxes.push({
+      left: profile.left - 12,
+      right: profile.right + 12,
+      top: bounds.top + scrollY,
+      bottom: Math.max(profile.bottom, Math.min(limit, lastBottom)) + scrollY + 8,
+    });
+  } else {
+    for (const el of identity.children) add(el.getBoundingClientRect());
+  }
+  return boxes;
+};
+
+const samples = shuffleTerms(technicalTerms).map(text => ({
+  text,
+  size: Math.random(),
+  jitter: Math.random() - 0.5,
+  offset: Math.random(),
+  opacity: 0.68 + Math.random() * 0.18,
+}));
 
 const createOcrField = () => {
   if (!ocrField) return;
 
-  const pageWidth = getPageWidth();
-  const pageHeight = getPageHeight();
-  const minCount = pageWidth < 700 ? 5 : 8;
-  const maxCount = pageWidth < 700 ? 9 : 16;
-  const desiredCount = Math.min(
-    technicalTerms.length,
-    Math.max(
-      minCount,
-      Math.min(
-        maxCount,
-        Math.floor(pageHeight / (pageWidth < 700 ? 520 : 360)),
-      ),
-    ),
-  );
-  const horizontalMargin = pageWidth < 700 ? 24 : 48;
-  const verticalMargin = 96;
-  const placedBoxes = [];
-  // Keep revealed terms in open space rather than beneath cards or reading text.
-  const contentBoxes = [
-    ...document.querySelectorAll(
-      ".cv-content, .hero-identity, .site-footer",
-    ),
-  ]
-    .map((element) => element.getBoundingClientRect())
-    .filter((rect) => rect.width && rect.height)
-    .map((rect) => ({
-      left: rect.left,
-      right: rect.right,
-      top: rect.top + scrollY,
-      bottom: rect.bottom + scrollY,
-    }));
+  const pageWidth = document.documentElement.clientWidth;
+  const pageHeight = footer.getBoundingClientRect().top + window.scrollY;
+  const desiredCount = termCount(pageWidth, pageHeight);
+  const top = document.querySelector(".site-header").offsetHeight;
+  const contentBoxes = getContentBoxes();
 
   ocrField.style.height = `${pageHeight}px`;
   setActiveOcrTerm(null);
-  ocrField.innerHTML = "";
-
-  for (const text of shuffleTerms(technicalTerms)) {
-    if (placedBoxes.length >= desiredCount) break;
-
-    for (let attempt = 0; attempt < 100; attempt += 1) {
-      const fontSize = 13 + Math.random() * (pageWidth < 700 ? 4 : 7);
-      const textWidth = estimateTextWidth(text, fontSize);
-      const maxWidth = textWidth + 18;
-      const availableWidth = pageWidth - horizontalMargin * 2;
-
-      if (maxWidth > availableWidth) continue;
-
-      const x =
-        horizontalMargin +
-        Math.random() * Math.max(1, availableWidth - maxWidth);
-      const y =
-        verticalMargin +
-        Math.random() * Math.max(1, pageHeight - verticalMargin * 2);
-      const box = {
-        left: x - 34,
-        right: x + maxWidth + 34,
-        top: y - fontSize * 1.1 - 24,
-        bottom: y + fontSize * 1.1 + 24,
-      };
-
-      if (
-        hasBoxCollision(box, placedBoxes) ||
-        hasBoxCollision(box, contentBoxes)
-      )
-        continue;
-
-      const term = document.createElement("span");
-      term.className = "ocr-term";
-      term.textContent = text;
-      term.style.left = `${x}px`;
-      term.style.top = `${y}px`;
-      term.style.fontSize = `${fontSize}px`;
-      term.style.opacity = `${0.68 + Math.random() * 0.18}`;
-      term.ocrBox = box;
-      ocrField.appendChild(term);
-      placedBoxes.push(box);
-      break;
-    }
+  const terms = samples.slice(0, desiredCount).map(({ text, size, opacity }) => {
+    const term = document.createElement("span");
+    term.className = "ocr-term";
+    term.textContent = text;
+    term.style.fontSize = `${13 + size * (pageWidth < 700 ? 4 : 7)}px`;
+    term.style.setProperty("--idle-opacity", opacity);
+    return term;
+  });
+  ocrField.replaceChildren(...terms);
+  // Batch size reads before writing positions. Scrolling only uses cached boxes.
+  const items = terms.map((term, index) => {
+    const { width, height } = term.getBoundingClientRect();
+    const { jitter, offset } = samples[index];
+    return { width, height, jitter, offset };
+  });
+  const placements = placeTerms(items, contentBoxes, pageWidth, pageHeight, top);
+  for (const { index, box } of placements) {
+    const term = terms[index];
+    term.style.left = `${box.left}px`;
+    term.style.top = `${box.top}px`;
+    term.ocrBox = box;
+  }
+  for (const term of terms) {
+    if (!term.ocrBox) term.remove();
   }
 };
 
@@ -278,20 +278,25 @@ const scheduleOcrHover = (event) => {
   }
 };
 
-createOcrField();
+function scheduleLayout() {
+  window.clearTimeout(ocrResizeTimer);
+  ocrResizeTimer = window.setTimeout(createOcrField, 160);
+}
+
+// Coalesce font loading, viewport changes and expanding publication figures.
+document.fonts.ready.then(scheduleLayout);
+new ResizeObserver(scheduleLayout).observe(document.querySelector("main"));
 
 window.addEventListener(
   "resize",
   () => {
-    window.clearTimeout(ocrResizeTimer);
     setActiveOcrTerm(null);
     latestPointer = null;
-    ocrResizeTimer = window.setTimeout(createOcrField, 160);
+    scheduleLayout();
   },
   { passive: true },
 );
 
-window.addEventListener("load", createOcrField);
 window.addEventListener("pointermove", scheduleOcrHover, { passive: true });
 window.addEventListener(
   "pointerleave",
@@ -302,11 +307,6 @@ window.addEventListener(
   { passive: true },
 );
 
-// Keep background terms clear of expanded publication figures.
-new ResizeObserver(() => {
-  clearTimeout(ocrResizeTimer);
-  ocrResizeTimer = setTimeout(createOcrField, 160);
-}).observe(document.querySelector("main"));
 window.addEventListener(
   "scroll",
   () => {

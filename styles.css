@@ -106,7 +106,8 @@ img {
 
 .ocr-term {
   position: absolute;
-  max-width: min(72vw, 380px);
+  width: max-content;
+  opacity: var(--idle-opacity);
   color: rgba(179, 184, 184, 0.026);
   font-family: var(--font-body);
   font-weight: 850;
