@@ -48,6 +48,29 @@
         "doi": "",
         "year": "2025"
       }
+    },
+    {
+      "title": "ZERO-SHOT ACTION RECOGNITION VIA OBJECT-CENTRIC ZERO-SHOT DETECTORS",
+      "year": "",
+      "publication": "Uludağ Üniversitesi Mühendislik Fakültesi Dergisi",
+      "publisher": "Bursa Uludağ University",
+      "doi": "10.17482/uumfd.1840978",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Mkpm2noAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Mkpm2noAAAAJ:UeHWp8X0CEIC",
+      "citationId": "Mkpm2noAAAAJ:UeHWp8X0CEIC",
+      "authors": "Atalay Denknalbant, Barış Özcan, Erkut Arıcan",
+      "lastAttemptAt": "2026-12-21T12:56:06.661Z",
+      "publisherUrl": "https://dergipark.org.tr/en/pub/uumfd/article/1840978",
+      "description": "In many video understanding applications, the set of possible action categories grows faster than labeled video data can be collected. Zero shot action recognition offers a way to address this limitation by transferring semantic knowledge to unseen action classes. In this study, we examine a setting in which no action videos are used for training. Instead, actions are inferred from the objects detected in video frames. We build on object centric zero shot action recognition approaches that represent actions through their associated objects and extend this idea using recent open vocabulary obje",
+      "detailsFetchedAt": "2026-12-21T12:56:06.661Z",
+      "status": "published",
+      "imageStatus": "unavailable",
+      "source": {
+        "id": "Mkpm2noAAAAJ:UeHWp8X0CEIC",
+        "venue": "Uludağ Üniversitesi Mühendislik Fakültesi Dergisi 31 (3), 963-976, 0",
+        "type": "published",
+        "doi": "",
+        "year": ""
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-15T17:02:09.283Z",
+  "updatedAt": "2026-12-21T12:56:02.235Z",
   "source": "serpapi_google_scholar_author",
-  "paperCount": 2,
+  "paperCount": 3,
   "preprintCount": 1,
   "papers": [
     {
@@ -33,6 +33,16 @@
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Mkpm2noAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Mkpm2noAAAAJ:u5HHmVD_uO8C",
       "citationId": "Mkpm2noAAAAJ:u5HHmVD_uO8C",
       "authors": "A Denknalbant, EI Cemalcılar, M Ahangari, A Saidburkhan, AZ Ghazani, ..."
+    },
+    {
+      "title": "ZERO-SHOT ACTION RECOGNITION VIA OBJECT-CENTRIC ZERO-SHOT DETECTORS",
+      "year": "",
+      "publication": "Uludağ Üniversitesi Mühendislik Fakültesi Dergisi 31 (3), 963-976, 0",
+      "publisher": "",
+      "doi": "",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Mkpm2noAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Mkpm2noAAAAJ:UeHWp8X0CEIC",
+      "citationId": "Mkpm2noAAAAJ:UeHWp8X0CEIC",
+      "authors": "A Denknalbant, B Özcan, E Arıcan"
     }
   ]
 }
