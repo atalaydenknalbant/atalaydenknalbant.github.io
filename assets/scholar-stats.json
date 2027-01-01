@@ -1,9 +1,19 @@
 {
-  "updatedAt": "2026-12-27T11:46:11.550Z",
+  "updatedAt": "2027-01-01T13:37:48.387Z",
   "source": "serpapi_google_scholar_author",
   "paperCount": 3,
   "preprintCount": 1,
   "papers": [
+    {
+      "title": "ZERO-SHOT ACTION RECOGNITION VIA OBJECT-CENTRIC ZERO-SHOT DETECTORS",
+      "year": "2026",
+      "publication": "Uludağ Üniversitesi Mühendislik Fakültesi Dergisi 31 (3), 963-976, 2026",
+      "publisher": "",
+      "doi": "",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Mkpm2noAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Mkpm2noAAAAJ:UeHWp8X0CEIC",
+      "citationId": "Mkpm2noAAAAJ:UeHWp8X0CEIC",
+      "authors": "A Denknalbant, B Özcan, E Arıcan"
+    },
     {
       "title": "Credit Risk Estimation with Non-Financial Features: Evidence from a Synthetic Istanbul Dataset",
       "year": "2025",
@@ -33,16 +43,6 @@
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Mkpm2noAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Mkpm2noAAAAJ:u5HHmVD_uO8C",
       "citationId": "Mkpm2noAAAAJ:u5HHmVD_uO8C",
       "authors": "A Denknalbant, EI Cemalcılar, M Ahangari, A Saidburkhan, AZ Ghazani, ..."
-    },
-    {
-      "title": "ZERO-SHOT ACTION RECOGNITION VIA OBJECT-CENTRIC ZERO-SHOT DETECTORS",
-      "year": "",
-      "publication": "Uludağ Üniversitesi Mühendislik Fakültesi Dergisi 31 (3), 963-976, 0",
-      "publisher": "",
-      "doi": "",
-      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=Mkpm2noAAAAJ&pagesize=100&sortby=pubdate&citation_for_view=Mkpm2noAAAAJ:UeHWp8X0CEIC",
-      "citationId": "Mkpm2noAAAAJ:UeHWp8X0CEIC",
-      "authors": "A Denknalbant, B Özcan, E Arıcan"
     }
   ]
 }
